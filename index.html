@@ -1,121 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PROP LAB — Player Prop Analytics</title>
-<style>
-:root{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#e9edf5;background:#0c111b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#17243a 0,#0c111b 38%);min-height:100vh}
-header{padding:26px max(20px,calc((100vw - 1100px)/2));border-bottom:1px solid #263246;background:#101827}
-.brand{font-weight:900;letter-spacing:.16em;font-size:24px}.sub{color:#98a8bd;font-size:12px;letter-spacing:.12em;margin-top:5px}
-main{max-width:1100px;margin:24px auto;padding:0 18px 50px}.notice{background:#17283a;border:1px solid #2d4965;border-radius:12px;padding:13px 15px;color:#c8d9eb;font-size:13px;line-height:1.5;margin-bottom:18px}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid #334155;background:#141d2b;color:#b9c5d6;padding:10px 14px;border-radius:9px;cursor:pointer}.tab.active{background:#dbeafe;color:#102033;border-color:#dbeafe;font-weight:750}
-.panel{display:none}.panel.active{display:block}.card{background:#121b29;border:1px solid #29364a;border-radius:14px;padding:18px;margin-bottom:16px}
-h2{font-size:18px;margin:0 0 14px}h3{font-size:14px;margin:0 0 10px;color:#dce6f3}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;color:#a8b6c9}.field input,.field select{width:100%;background:#0c1420;color:#f2f5fa;border:1px solid #35445b;border-radius:8px;padding:10px;min-width:0}
-.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;background:#dbeafe;color:#102033}.btn.secondary{background:#26364b;color:#e4edf8}.btn.danger{background:#542b35;color:#ffdce2}
-.result{margin-top:14px;border-radius:11px;padding:14px;background:#0c1420;border:1px solid #33445b;display:none}.prob{font-size:30px;font-weight:850}.muted{color:#94a3b8;font-size:12px}.good{color:#6ee7b7}.warn{color:#fbbf24}.bad{color:#fda4af}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#0c1420;border:1px solid #29364a;padding:13px;border-radius:10px}.stat strong{display:block;font-size:23px;margin-top:5px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #29364a;white-space:nowrap}th{color:#9fb0c5;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.empty{color:#93a4b9;padding:20px;text-align:center;border:1px dashed #35445b;border-radius:10px}.small{font-size:11px;color:#8798ad;line-height:1.5}.pill{padding:4px 8px;border-radius:20px;background:#243449;font-size:11px}.two{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
-@media(max-width:420px){.grid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<header><div class="brand">PROP LAB</div><div class="sub">PLAYER PROP ANALYTICS & SIMULATION</div></header>
-<main>
-<div class="notice"><b>Starter build:</b> PROP LAB is now ready to deploy as a web app. Enter or import the stats and lines you want to analyse. This version does not yet fetch live fixtures, injuries, odds or player statistics; predictions are estimates, not guarantees. Your saved history is stored in this browser on this device.</div>
-<nav>
-<button class="tab active" data-tab="sim">Daily simulator</button>
-<button class="tab" data-tab="history">Results history</button>
-<button class="tab" data-tab="accuracy">Model accuracy</button>
-<button class="tab" data-tab="data">Import / export</button>
-</nav>
+# PROP LAB
 
-<section id="sim" class="panel active">
-<div class="card">
-<h2>Analyse a player prop</h2>
-<div class="grid">
-<div class="field"><label>Sport</label><select id="sport"><option>NBA</option><option>NFL</option><option>NHL</option><option>WNBA</option><option>MLB</option><option>Other</option></select></div>
-<div class="field"><label>Player</label><input id="player" placeholder="Player name"></div>
-<div class="field"><label>Team / opponent</label><input id="matchup" placeholder="Team vs opponent"></div>
-<div class="field"><label>Market</label><select id="market"><option>Points</option><option>Rebounds</option><option>Assists</option><option>3-pointers made</option><option>PRA</option><option>Pass yards</option><option>Rush yards</option><option>Receptions</option><option>Shots on goal</option><option>Goals</option><option>Other</option></select></div>
-<div class="field"><label>Bookmaker line</label><input id="line" type="number" step="0.5" placeholder="e.g. 24.5"></div>
-<div class="field"><label>Projected average</label><input id="mean" type="number" step="0.1" placeholder="e.g. 27.2"></div>
-<div class="field"><label>Expected standard deviation</label><input id="sd" type="number" min="0.1" step="0.1" placeholder="e.g. 7.5"></div>
-<div class="field"><label>Odds (decimal, optional)</label><input id="odds" type="number" min="1.01" step="0.01" placeholder="e.g. 1.85"></div>
-</div>
-<div class="actions"><button class="btn" id="run">Run simulation</button><button class="btn secondary" id="clear">Clear fields</button></div>
-<div id="result" class="result"></div>
-<p class="small">Use a realistic projection and volatility estimate. Standard deviation describes how widely the player's results usually vary around the projection. If you don't have a defensible estimate, don't treat the probability as reliable.</p>
-</div>
-<div class="card">
-<h2>Quick guide</h2>
-<div class="two">
-<div><h3>What the probability means</h3><p class="small">The simulator uses a normal-distribution approximation to estimate the chance the player's result finishes above or below the line. It is a starting model, not a validated forecast.</p></div>
-<div><h3>What to check before trusting it</h3><p class="small">Minutes / role, injury status, recent form, matchup, pace, usage, weather (NFL), line movement and whether the market is correlated with another selection.</p></div>
-</div>
-</div>
-</section>
+PROP LAB is a free, browser-based sports analytics workspace covering NBA, NFL, NHL, WNBA and MLB.
 
-<section id="history" class="panel">
-<div class="card"><h2>Saved predictions & settled results</h2><p class="small">Predictions are saved in this browser on this device. Add the actual result after the game to measure performance.</p>
-<div class="tablewrap" id="historyTable"></div></div>
-</section>
-<section id="accuracy" class="panel">
-<div class="card"><h2>Performance dashboard</h2><div class="stats" id="stats"></div><div style="margin-top:18px" id="accuracyBreakdown"></div></div>
-<div class="card"><h2>How to interpret this</h2><p class="small">Hit rate alone can mislead. A model that calls 90% on everything may simply be overconfident. As you collect more settled predictions, compare predicted probabilities with actual outcomes and track results by sport and market. A larger sample is needed before drawing conclusions.</p></div>
-</section>
-<section id="data" class="panel">
-<div class="card"><h2>Back up or move your data</h2><p class="small">Export a JSON backup regularly. Import it on another browser/device to restore your records.</p>
-<div class="actions"><button class="btn" id="export">Export JSON backup</button><label class="btn secondary" for="importFile">Import JSON backup</label><input id="importFile" type="file" accept=".json,application/json" hidden></div>
-<div class="actions"><button class="btn secondary" id="csv">Export history as CSV</button><button class="btn danger" id="wipe">Delete all local data</button></div>
-<p class="small" id="dataMessage"></p></div>
-</section>
-</main>
-<script>
-const KEY='proplab_offline_v1';
-let records=[];
-try{records=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(records))records=[]}catch(e){records=[]}
-const $=id=>document.getElementById(id);
-function save(){localStorage.setItem(KEY,JSON.stringify(records));render()}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function erf(x){const sign=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return sign*y}
-function cdf(x){return .5*(1+erf(x/Math.sqrt(2)))}
-function pct(x){return (100*x).toFixed(1)+'%'}
-function run(){
- const sport=$('sport').value,player=$('player').value.trim(),matchup=$('matchup').value.trim(),market=$('market').value;
- const line=Number($('line').value),mean=Number($('mean').value),sd=Number($('sd').value),odds=$('odds').value?Number($('odds').value):null;
- if(!player||$('line').value===''||$('mean').value===''||$('sd').value===''||!Number.isFinite(line)||!Number.isFinite(mean)||!Number.isFinite(sd)||sd<=0){alert('Enter a player, line, projected average and standard deviation greater than zero.');return}
- if(odds!==null&&(!Number.isFinite(odds)||odds<=1)){alert('Decimal odds must be greater than 1.00.');return}
- const over=1-cdf((line-mean)/sd),under=1-over,ev=odds?over*odds-1:null;
- const rec={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),date:new Date().toISOString(),sport,player,matchup,market,line,mean,sd,odds,over,under,actual:null,settled:false};
- records.unshift(rec);save();
- $('result').style.display='block';
- $('result').innerHTML=`<div class="muted">ESTIMATED PROBABILITY · ${esc(player)} · ${esc(market)}</div><div class="prob ${over>=.6?'good':over>=.52?'warn':'bad'}">${pct(over)} Over</div><div class="muted">${pct(under)} Under · projection ${mean.toFixed(1)} · line ${line}</div><hr style="border:0;border-top:1px solid #29364a;margin:13px 0"><div class="small">${odds?`Break-even probability at ${odds.toFixed(2)} odds: ${pct(1/odds)}. Model edge versus break-even: <b>${((over-1/odds)*100).toFixed(1)} percentage points</b>.`:'Add decimal odds to compare the estimate with the bookmaker break-even probability.'}<br>Saved to your history. Remember: this estimate depends heavily on the accuracy of the mean and standard deviation you entered.</div>`;
-}
-function settle(id){const r=records.find(x=>x.id===id);if(!r)return;const val=prompt(`Enter ${r.player}'s actual ${r.market} result:`);if(val===null)return;const n=Number(val);if(!Number.isFinite(n)){alert('Enter a numeric result.');return}r.actual=n;r.settled=true;save()}
-function removeRecord(id){if(confirm('Delete this prediction?')){records=records.filter(x=>x.id!==id);save()}}
-function renderHistory(){
- const el=$('historyTable');if(!records.length){el.innerHTML='<div class="empty">No predictions saved yet. Run your first simulation.</div>';return}
- el.innerHTML=`<table><thead><tr><th>Date</th><th>Player / market</th><th>Line</th><th>Projection</th><th>Over</th><th>Actual</th><th>Result</th><th>Action</th></tr></thead><tbody>${records.map(r=>{let hit=r.settled?(r.actual>r.line?'Hit':r.actual<r.line?'Miss':'Push'):'—';return `<tr><td>${new Date(r.date).toLocaleDateString()}</td><td><b>${esc(r.player)}</b><br><span class="muted">${esc(r.sport)} · ${esc(r.market)}</span></td><td>${r.line}</td><td>${r.mean}</td><td>${pct(r.over)}</td><td>${r.settled?r.actual:'—'}</td><td>${hit}</td><td>${r.settled?'<span class="pill">Settled</span>':`<button class="btn secondary" style="padding:6px 8px" onclick="settle('${r.id}')">Settle</button>`} <button class="btn danger" style="padding:6px 8px" onclick="removeRecord('${r.id}')">×</button></td></tr>`}).join('')}</tbody></table>`;
-}
-function renderAccuracy(){
- const settled=records.filter(r=>r.settled),hits=settled.filter(r=>r.actual>r.line).length,misses=settled.filter(r=>r.actual<r.line).length,pushes=settled.length-hits-misses,avg=settled.length?settled.reduce((a,r)=>a+r.over,0)/settled.length:0;
- $('stats').innerHTML=[['Predictions',records.length],['Settled',settled.length],['Over hits',hits],['Over hit rate',settled.length?pct(hits/settled.length):'—']].map(x=>`<div class="stat"><span class="muted">${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
- if(!settled.length){$('accuracyBreakdown').innerHTML='<div class="empty">Settle predictions after games finish to build your accuracy record.</div>';return}
- const brier=settled.reduce((a,r)=>a+Math.pow(r.over-(r.actual>r.line?1:r.actual<r.line?0:.5),2),0)/settled.length;
- $('accuracyBreakdown').innerHTML=`<p><b>Over outcomes:</b> ${hits} hits · ${misses} misses · ${pushes} pushes</p><p><b>Mean predicted Over probability:</b> ${pct(avg)}</p><p><b>Simple Brier score:</b> ${brier.toFixed(3)} <span class="muted">(lower is better; pushes are treated as half outcomes here)</span></p><p class="small">This dashboard currently scores Over calls. It does not yet adjust for closing-line value, odds-based returns, market-specific calibration or correlated parlays.</p>`;
-}
-function render(){renderHistory();renderAccuracy()}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')}));
-$('run').addEventListener('click',run);$('clear').addEventListener('click',()=>{['player','matchup','line','mean','sd','odds'].forEach(x=>$(x).value='');$('result').style.display='none'});
-$('export').addEventListener('click',()=>download('prop-lab-backup.json',JSON.stringify({version:1,records},null,2),'application/json'));
-$('csv').addEventListener('click',()=>{const cols=['date','sport','player','matchup','market','line','mean','sd','odds','over','under','actual','settled'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download('prop-lab-history.csv',[cols.join(','),...records.map(r=>cols.map(k=>q(r[k])).join(','))].join('\n'),'text/csv')});
-function download(name,data,type){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||!Array.isArray(obj.records))throw Error();if(!confirm(`Import ${obj.records.length} records? This will replace the current local history.`))return;records=obj.records;save();$('dataMessage').textContent='Import complete.'}catch(err){$('dataMessage').textContent='Could not import: file format not recognised.'}e.target.value=''});
-$('wipe').addEventListener('click',()=>{if(confirm('Permanently delete all PROP LAB data stored in this browser? Export a backup first if you want to keep it.')){records=[];save();$('dataMessage').textContent='Local data cleared.'}});
-render();
-</script>
-</body></html>
+## Current foundation build
+- Responsive dashboard and navigation for five sports.
+- Market category workspaces.
+- Manual player-prop estimate calculator using a normal-distribution approximation.
+- Local prediction ledger with manual settlement.
+- Basic hit-rate summary and JSON/CSV export/import.
+- Private AI Trading Desk placeholder for a future authenticated module.
+
+## Important limitations
+This version does not fetch live fixtures, player statistics, injuries, lineups, weather or bookmaker odds. It does not yet contain the planned sport-specific 10,000-run simulation engine. Predictions entered manually are not validated forecasts. Records are stored in the current browser's local storage and are not synced between devices.
+
+## Deploy
+Upload `index.html` as the static site's entry file. `README.md` is documentation only.
